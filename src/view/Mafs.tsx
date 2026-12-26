@@ -18,8 +18,12 @@ export type MafsProps = React.PropsWithChildren<{
   width?: number | "auto"
   height?: number
 
-  /** Whether to enable panning with the mouse and keyboard */
-  pan?: boolean
+  /**
+   * Enable panning or limit camera translation in coordinate units.
+   * Each axis accepts a [min, max] range containing zero. Omit an axis
+   * for unrestricted movement or use [0, 0] to lock it.
+   */
+  pan?: boolean | { x?: [number, number]; y?: [number, number] }
 
   /**
    * Whether to enable zooming with the mouse and keyboard. This can also be an
@@ -141,7 +145,15 @@ function MafsCanvas({
     maxZoom = 5
   }
 
-  const camera = useCamera({ minZoom, maxZoom })
+  const panLimits = typeof pan === "object" ? pan : undefined
+  for (const axis of ["x", "y"] as const) {
+    const range = panLimits?.[axis]
+    if (range) {
+      invariant(range[0] <= 0 && range[1] >= 0, `pan.${axis} must include zero`)
+    }
+  }
+
+  const camera = useCamera({ minZoom, maxZoom, panLimits })
 
   const padding = viewBox?.padding ?? 0.5
   // Default behavior for `preserveAspectRatio == false`
@@ -287,7 +299,7 @@ function MafsCanvas({
       },
     },
     {
-      drag: { enabled: pan, eventOptions: { passive: false }, threshold: 1 },
+      drag: { enabled: !!pan, eventOptions: { passive: false }, threshold: 1 },
       pinch: { enabled: !!zoom, eventOptions: { passive: false } },
       wheel: {
         enabled: wheelEnabler.wheelEnabled,

@@ -135,7 +135,10 @@ export namespace Mafs {
 export type MafsProps = React_2.PropsWithChildren<{
     width?: number | "auto";
     height?: number;
-    pan?: boolean;
+    pan?: boolean | {
+        x?: [number, number];
+        y?: [number, number];
+    };
     zoom?: boolean | {
         min: number;
         max: number;

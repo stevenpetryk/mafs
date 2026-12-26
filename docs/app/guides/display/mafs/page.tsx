@@ -55,6 +55,12 @@ function MafsPage() {
         <code>0.5-5</code>
       </p>
 
+      <p>
+        To limit camera translation, pass a range containing zero for either axis. For example,{" "}
+        <code>{`pan={{ x: [-2, 3], y: [0, 0] }}`}</code> lets the camera move two units left and
+        three units right and locks vertical movement. Omit an axis to leave it unrestricted.
+      </p>
+
       <CodeAndExample example={ZoomExample} />
 
       <h2>Viewbox</h2>

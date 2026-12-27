@@ -30,8 +30,6 @@ export function useMovablePoint(
   { constrain, color = Theme.pink }: UseMovablePointArguments = {},
 ): UseMovablePoint {
   const [initialX, initialY] = initialPoint
-  const [point, setPoint] = React.useState<vec.Vector2>(initialPoint)
-  const [x, y] = point
 
   const constraintFunction: ConstraintFunction = React.useMemo(() => {
     if (constrain === "horizontal") {
@@ -45,8 +43,15 @@ export function useMovablePoint(
     return ([x, y]) => [x, y]
   }, [constrain, initialX, initialY])
 
+  const [point, updatePoint] = React.useState(() => constraintFunction(initialPoint))
+  const [x, y] = point
+  const setPoint = React.useCallback(
+    (next: vec.Vector2) => updatePoint(constraintFunction(next)),
+    [constraintFunction],
+  )
+
   const element = React.useMemo(() => {
-    return <MovablePoint {...{ point, color }} constrain={constraintFunction} onMove={setPoint} />
+    return <MovablePoint {...{ point, color }} constrain={constraintFunction} onMove={updatePoint} />
   }, [point, color, constraintFunction])
 
   return {

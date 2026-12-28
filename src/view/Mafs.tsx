@@ -330,6 +330,7 @@ function MafsCanvas({
                   "--mafs-user-transform": "translate(0, 0)",
                 } as React.CSSProperties),
               }}
+              aria-label=""
             >
               {children}
               {debug && (
